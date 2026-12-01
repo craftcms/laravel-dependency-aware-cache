@@ -5,6 +5,7 @@ namespace CraftCms\DependencyAwareCache;
 use Closure;
 use CraftCms\DependencyAwareCache\Dependency\Dependency;
 use Illuminate\Cache\Repository;
+use ReflectionMethod;
 
 class DependencyAwareRepository extends Repository
 {
@@ -111,6 +112,15 @@ class DependencyAwareRepository extends Repository
         $this->forever($key, $value = $callback(), $dependency);
 
         return $value;
+    }
+
+    /**
+     * Lets Laravel write many values in one store call even though this class overrides forever().
+     * putManyForever() never passes a dependency, so forever() would behave like the parent's.
+     */
+    protected function usesOwnMethod($method)
+    {
+        return (new ReflectionMethod($this, $method))->class === self::class || parent::usesOwnMethod($method);
     }
 
     /**
