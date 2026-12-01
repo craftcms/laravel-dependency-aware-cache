@@ -30,6 +30,13 @@ jobs:
 
     name: P${{ matrix.php }} - L${{ matrix.laravel }}
 
+    services:
+      redis:
+        image: redis
+        ports:
+          - 6379:6379
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -38,6 +45,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
+          extensions: redis
           coverage: none
 
       - name: Setup problem matchers
